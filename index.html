@@ -1,699 +1,207 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DevVault - Keys & Secrets Manager</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <style>
-    @media (max-width: 640px) {
-      input, select, textarea {
-        font-size: 16px !important;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ee">
+<title>PicNote - 写真で伝えよう</title>
+<style>
+:root{--bg:#f7f5f1;--paper:#fff;--ink:#343536;--muted:#858585;--accent:#647f78;--line:#e9e5de;--soft:#edf2ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{font:inherit;border:0;cursor:pointer}button:focus-visible{outline:3px solid #9bb8ad;outline-offset:2px}
+.app{max-width:760px;margin:auto;min-height:100dvh;padding-bottom:82px}
+header{padding:18px 18px 12px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:20px;font-weight:750;letter-spacing:.2px}.brand span{color:var(--accent)}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+main{padding:8px 16px 24px}.screen{display:none}.screen.active{display:block}
+h1{font-size:23px;margin:10px 0 6px}h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.hero{background:#eaf0ec;border-radius:22px;padding:22px 18px;margin:8px 0 18px}
+.hero h1{font-size:25px;margin:0 0 6px}.hero p{margin:0;color:#64736e;font-size:13px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 22px}
+.action{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:17px 14px;text-align:left;min-height:104px}
+.action.primary{background:var(--accent);color:white;border-color:var(--accent)}.action .ico{font-size:23px;display:block;margin-bottom:9px}.action strong{display:block;font-size:15px}.action small{display:block;font-size:11px;opacity:.75;margin-top:4px}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.btn{background:var(--accent);color:white;border-radius:12px;padding:12px 15px;font-weight:650}.btn.secondary{background:#edf1ee;color:#455b54}.btn.ghost{background:transparent;color:var(--accent);padding:8px}.btn.danger{background:#f8e9e6;color:#a64e42}
+.full{width:100%}.row{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#fffF;border-top:1px solid var(--line);backdrop-filter:blur(14px);display:flex;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:transparent;color:var(--muted);flex:1;max-width:180px;padding:5px 2px;font-size:11px}nav button b{display:block;font-size:19px;font-weight:500;margin-bottom:2px}nav button.active{color:var(--accent);font-weight:700}
+#editor{padding-top:0}.editor-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.canvas-wrap{background:#e5e3df;border-radius:14px;overflow:auto;display:flex;align-items:flex-start;justify-content:center;min-height:180px;max-height:62dvh;touch-action:pan-x pan-y}
+canvas{display:block;max-width:100%;max-height:62dvh;width:auto;height:auto;object-fit:contain;touch-action:none}.canvas-wrap canvas.zoomed{max-width:none;max-height:none}
+.toolbar{display:flex;gap:7px;overflow-x:auto;padding:11px 0 8px;scrollbar-width:none}.tool{white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:12px}.tool.active{background:var(--soft);border-color:#91aaa0;color:#36584d;font-weight:700}
+.options{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0 10px}.swatch{width:27px;height:27px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px #ccc}.swatch.selected{box-shadow:0 0 0 2px var(--accent)}
+input[type=range]{width:100px;accent-color:var(--accent)}
+.thumbgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.thumb{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}.thumb img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#eee}.thumb .info{padding:9px}.thumb strong{font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.thumb small{font-size:11px;color:var(--muted)}
+.empty{padding:30px 15px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #d9d4cc;border-radius:16px}
+.modalback{position:fixed;inset:0;background:#0007;z-index:20;display:none;align-items:center;justify-content:center;padding:18px}.modalback.show{display:flex}.modal{background:white;border-radius:20px;padding:20px 18px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:520px;max-height:85dvh;overflow:auto;box-shadow:0 18px 55px #0003}.modal input:not([type=range]):not([type=color]){width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:12px 0}
+.edit-meta{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:8px 0;font-size:12px;color:var(--muted)}.text-controls,.history-panel{display:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}.text-controls.show,.history-panel.show{display:block}.text-controls label{font-size:12px;color:var(--muted)}.text-controls input,.text-controls select{max-width:100%}.history-panel ol{padding-left:22px;margin:8px 0;max-height:180px;overflow:auto}.history-panel li{font-size:12px;padding:4px 0}.note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px}
+.editor-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,34%);gap:9px;align-items:start}.editor-side{min-width:0}.editor-image-column{min-width:0}.text-list{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px;margin:8px 0}.text-list-items{display:grid;gap:7px;margin-top:8px}.text-item{display:flex;align-items:center;gap:5px;border-top:1px solid var(--line);padding-top:7px}.text-item span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.text-item button{padding:6px 7px;font-size:10px}.zoomline{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px;color:var(--muted)}.zoomline input{flex:1;width:auto;min-width:80px}.editor-side>strong{font-size:12px}.editor-side .toolbar{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;padding:7px 0;scrollbar-width:none}.editor-side .tool{flex:0 0 34px;width:34px;height:34px;padding:0;font-size:17px;display:grid;place-items:center;border-radius:9px}.editor-side .options{padding-top:6px;gap:7px;flex-wrap:wrap}.editor-side .options .muted{font-size:10px}.editor-side input[type=range]{width:72px;min-width:48px}.editor-side input[type=color]{width:34px;height:30px;padding:2px;border:1px solid var(--line);border-radius:8px;background:white}.editor-side .save-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.editor-side .save-actions button{padding:9px 5px;font-size:11px}.text-controls{margin-top:8px;padding:9px}.text-controls label{font-size:11px}.editor-side .note{font-size:10px}.color-palette{display:flex;align-items:center;gap:5px}.editor-side .swatch{width:20px;height:20px;padding:0;flex:0 0 20px}.adjust-modal .zoomline{margin:14px 0}.adjust-modal .zoomline input{flex:1;min-width:100px}.adjust-modal .row{flex-wrap:wrap}@media(min-width:760px){.editor-layout{grid-template-columns:minmax(0,1fr) 245px;align-items:start}.editor-side{position:sticky;top:10px;max-height:calc(100dvh - 150px);overflow:auto;padding-right:3px}.canvas-wrap{max-height:calc(100dvh - 190px);min-height:300px}.canvas-wrap canvas{max-height:calc(100dvh - 190px)}}
+@media(min-width:600px){main{padding-left:24px;padding-right:24px}.actions{grid-template-columns:repeat(2,1fr)}.thumbgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* v0.6: vertical tool rail, shared palette and annotated adjustment preview */
+.editor-layout{grid-template-columns:minmax(0,1fr) 42px;gap:7px}
+.editor-side{width:42px;overflow:visible}
+.editor-side>strong{display:none}
+.editor-side .toolbar{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:0;overflow:visible}
+.editor-side .tool{flex:0 0 38px;width:38px;height:38px;font-size:18px;border-radius:10px}
+.editor-controls{background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px;margin-top:9px}
+.editor-controls .options{padding:0;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.editor-controls .color-palette{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.editor-controls .swatch{width:27px;height:27px;flex:0 0 27px}
+.palette-add{width:27px;height:27px;border-radius:50%;border:1px dashed #9b9b9b;background:#fff;color:#444;font-size:18px;line-height:1}
+#toolColor{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.editor-controls input[type=range]{width:120px}
+.adjust-preview-wrap{background:#e9e7e3;border-radius:13px;padding:8px;display:flex;align-items:center;justify-content:center;min-height:150px;max-height:42dvh;overflow:auto;margin:12px 0}
+#adjustPreview{display:block;max-width:100%;max-height:40dvh;width:auto;height:auto;object-fit:contain;background:#fff;border-radius:5px}
+.adjust-modal{max-height:92dvh}
+@media(min-width:760px){.editor-layout{grid-template-columns:minmax(0,1fr) 48px}.editor-side{width:48px;position:static;max-height:none;overflow:visible;padding:0}.editor-side .tool{width:42px;height:42px;flex-basis:42px}}
+@media(max-width:420px){.editor-layout{grid-template-columns:minmax(0,1fr) 40px;gap:5px}.editor-side{width:40px}.editor-side .tool{width:38px;height:38px;flex-basis:38px}.canvas-wrap{max-height:55dvh}}
+
+.editor-zoom{margin:8px 0 0;padding:0 2px}.editor-zoom input{flex:1;min-width:80px}.canvas-wrap{display:block;overflow:auto;overscroll-behavior:contain;max-width:100%;touch-action:pan-x pan-y}.canvas-wrap canvas{max-width:none;max-height:none;object-fit:initial}.color-palette[hidden]{display:none!important}.editor-controls .options{align-items:center}.editor-controls #togglePalette{font-size:11px;padding:7px 10px}.adjust-modal .zoomline input[type=range]{flex:1;min-width:90px}.adjust-modal input[type=number]{font:inherit}.adjust-preview-wrap{min-height:130px}
+
+/* v0.8: joystick panning and adjustable image-scale anchor */
+.pan-control{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 2px 2px}.pan-stick{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,#f8faf8 0 30%,#e1e9e4 31% 68%,#cbd8d0 69%);border:1px solid #b9c9bf;position:relative;touch-action:none;flex:0 0 92px;box-shadow:inset 0 1px 5px #0001}.pan-stick:before,.pan-stick:after{content:"";position:absolute;background:#b8c8bf;opacity:.7}.pan-stick:before{left:50%;top:12%;bottom:12%;width:1px}.pan-stick:after{top:50%;left:12%;right:12%;height:1px}.pan-stick-knob{position:absolute;left:50%;top:50%;width:34px;height:34px;border-radius:50%;background:#647f78;border:3px solid white;box-shadow:0 2px 7px #0003;transform:translate(-50%,-50%);pointer-events:none}.pan-control .muted{font-size:11px;max-width:130px}.adjust-preview-wrap{position:relative}.adjust-preview-wrap:before{content:"＋";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:25px;font-weight:700;color:#526b60;text-shadow:0 1px 3px #fff,0 -1px 3px #fff;pointer-events:none;z-index:1}.adjust-preview-wrap:after{content:"＋ 中心位置を選択";position:absolute;right:12px;bottom:10px;font-size:10px;color:#53645c;background:#ffffffd9;padding:4px 7px;border-radius:7px;pointer-events:none}#adjustPreview{touch-action:none;cursor:crosshair}.focus-help{font-size:11px;margin-top:5px}
+.color-modal .swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin:14px 0}.color-modal .swatch{width:100%;aspect-ratio:1;border:2px solid #e5e5e5;border-radius:50%;padding:0}.color-modal .swatch.selected{outline:3px solid #6b8b7e;outline-offset:2px}.color-modal input[type=color]{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;background:white;padding:4px}.color-modal .row{gap:8px}.adjust-preview-wrap{max-height:42dvh;overflow:auto;background:#f2f0ec;border-radius:12px;display:flex;align-items:center;justify-content:center}.adjust-preview-wrap canvas{max-width:100%;max-height:42dvh;width:auto;height:auto;object-fit:contain}
+
+/* v1.1: text controls docked beside the color/tool rail */
+.color-tool{display:grid;place-items:center}.color-indicator{display:block;width:23px;height:23px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #89978f}
+.editor-side{position:relative}.editor-side .text-controls{display:none;position:absolute;z-index:8;top:0;right:47px;width:min(248px,calc(100vw - 102px));margin:0;padding:7px 8px;border-radius:11px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 18px #0002}
+.editor-side .text-controls.show{display:block}.text-control-head{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:3px}.text-control-head strong{font-size:11px}.text-control-head .muted,.text-control-row .muted{font-size:9px}
+.text-control-row{display:flex;align-items:center;gap:4px;margin:3px 0;font-size:10px}.text-control-row label{display:flex;align-items:center;gap:3px;min-width:0;flex:1}.text-control-row input[type=range]{width:65px;min-width:35px;flex:1;height:18px}.text-control-row input[type=number]{width:42px;padding:3px;border:1px solid var(--line);border-radius:6px;font-size:10px}.text-control-row select{padding:3px;border:1px solid var(--line);border-radius:6px;font-size:10px}.text-control-actions{gap:4px;margin-top:4px}.text-control-actions button{flex:1;padding:4px 6px;font-size:10px;border-radius:7px}
+.pan-control{align-items:flex-start;gap:8px}.pan-stick-actions{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:88px}.pan-stick-actions .btn{padding:7px 9px;font-size:11px}.pan-stick-actions .muted{font-size:10px;max-width:110px}
+
+</style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans">
+<body>
+<div class="app">
+<header><div><div class="brand">Pic<span>Note</span></div><div class="sub">写真で伝えよう。</div></div><div style="font-size:12px;color:var(--muted)">試作品 1.1</div></header>
+<main>
+<section id="home" class="screen active">
+ <div class="hero"><h1>写真で、わかりやすく。</h1><p>気になる場所に印をつけて、伝えたいことをひと目で。</p></div>
+ <div class="actions">
+  <button class="action primary" id="takeBtn"><span class="ico">📷</span><strong>写真を撮影する</strong><small>カメラを起動</small></button>
+  <button class="action" id="pickBtn"><span class="ico">▧</span><strong>画像を選ぶ</strong><small>端末内の写真から</small></button>
+  <button class="action" id="libraryBtn"><span class="ico">▤</span><strong>マイ画像</strong><small>保存した画像を確認</small></button>
+  <button class="action" id="shareSoon"><span class="ico">↗</span><strong>共有</strong><small>共有機能は準備中</small></button>
+ </div>
+ <div class="sectionhead"><h2>使い方</h2></div>
+ <div class="card muted">① 写真を撮影・選択<br>② 丸や矢印、文字などで注釈<br>③ 端末に保存、または画像として共有</div>
+</section>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 bg-emerald-600 text-white px-4 py-2 rounded-lg shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 flex items-center gap-2 text-xs">
-    <i data-lucide="check-circle" class="w-4 h-4"></i>
-    <span id="toast-message">クリップボードにコピーしました</span>
+<section id="editor" class="screen">
+ <div class="editor-head"><button class="btn ghost" id="backHome">← 戻る</button><strong>写真を編集</strong><div class="row" style="gap:2px"><button class="btn ghost" id="openImageAdjust">画像調整 ⚙</button><button class="btn ghost" id="undoBtn">↶ 取消</button></div></div>
+ <div class="edit-meta"><span id="lastAction">最後の操作：編集開始</span><button class="btn ghost" id="historyBtn">履歴を見る</button></div><div class="history-panel" id="historyPanel"><strong>編集履歴</strong><ol id="historyList"></ol></div>
+ <div class="editor-layout">
+  <div class="editor-image-column">
+   <div class="canvas-wrap"><canvas id="canvas" width="900" height="650"></canvas></div><label class="zoomline editor-zoom">表示倍率 <input id="editorZoom" type="range" min="50" max="300" value="100"><span id="editorZoomValue">100%</span></label><div class="pan-control"><div class="pan-stick" id="panStick" role="application" aria-label="画像表示位置を移動するスティック"><div class="pan-stick-knob" id="panStickKnob"></div></div><div class="pan-stick-actions"><button class="btn secondary" id="centerView" type="button">中央に戻す</button><span class="muted">スティックで表示位置を移動</span></div></div>
   </div>
-
-  <!-- Loading Screen -->
-  <div id="loading" class="fixed inset-0 bg-slate-950 z-50 flex flex-col items-center justify-center gap-3">
-    <div class="animate-spin rounded-full h-10 w-10 border-2 border-indigo-500 border-t-transparent"></div>
-    <span class="text-xs text-slate-400">読み込み中...</span>
-  </div>
-
-  <!-- Auth View -->
-  <div id="auth-container" class="hidden flex-1 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 p-6 sm:p-8 rounded-xl shadow-2xl w-full max-w-sm">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="p-2.5 bg-indigo-600/20 text-indigo-400 rounded-lg">
-          <i data-lucide="shield-check" class="w-6 h-6"></i>
-        </div>
-        <div>
-          <h1 class="text-xl font-bold">DevVault</h1>
-          <p class="text-xs text-slate-400">キー・パスワード管理</p>
-        </div>
-      </div>
-
-      <div class="space-y-4">
-        <!-- Google Login Button -->
-        <button id="btn-google-login" class="w-full bg-white hover:bg-slate-100 text-slate-800 font-medium py-2.5 px-4 rounded-lg transition text-xs flex items-center justify-center gap-2 shadow">
-          <svg class="w-4 h-4" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-          </svg>
-          Googleでログイン
-        </button>
-
-        <div class="relative flex py-2 items-center">
-          <div class="flex-grow border-t border-slate-800"></div>
-          <span class="flex-shrink mx-4 text-slate-500 text-[10px] uppercase">またはID / メール</span>
-          <div class="flex-grow border-t border-slate-800"></div>
-        </div>
-
-        <form id="auth-form" class="space-y-3">
-          <div>
-            <input type="text" id="auth-email" placeholder="ID または メールアドレス"
-              class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm sm:text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
-          </div>
-          <div>
-            <input type="password" id="auth-password" placeholder="パスワード"
-              class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm sm:text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
-          </div>
-
-          <div id="auth-error" class="text-red-400 text-[11px] hidden"></div>
-
-          <div class="pt-1 flex gap-2">
-            <button type="submit" id="btn-login" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2 rounded-lg transition text-xs">
-              ログイン
-            </button>
-            <button type="button" id="btn-signup" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium py-2 rounded-lg transition text-xs">
-              新規登録
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main App View -->
-  <div id="app-container" class="hidden flex-1 flex flex-col">
-    <!-- Header (スッキリしたデザイン) -->
-    <header class="bg-slate-900/80 backdrop-blur border-b border-slate-800 sticky top-0 z-40 px-4 sm:px-6 py-2.5 flex justify-between items-center">
-      <div class="flex items-center gap-2.5">
-        <div class="p-1.5 bg-indigo-600/20 text-indigo-400 rounded-lg">
-          <i data-lucide="key-round" class="w-4 h-4"></i>
-        </div>
-        <span class="font-bold text-sm tracking-wide">DevVault</span>
-      </div>
-      <div class="flex items-center gap-3">
-        <span id="user-display" class="text-[11px] text-slate-300 font-medium bg-slate-950 px-3 py-1 rounded-md border border-slate-800 flex items-center gap-1.5">
-          <i data-lucide="user" class="w-3 h-3 text-indigo-400"></i>
-          <span id="user-name-text"></span>
-        </span>
-        <button id="btn-logout" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-md transition">
-          <i data-lucide="log-out" class="w-3 h-3"></i>
-          ログアウト
-        </button>
-      </div>
-    </header>
-
-    <!-- Content Area -->
-    <main class="flex-1 max-w-5xl w-full mx-auto p-3 sm:p-6 space-y-4">
-      
-      <!-- Action Bar -->
-      <div class="flex flex-col sm:flex-row justify-between gap-3 items-center">
-        <div class="flex items-center gap-1.5 text-xs text-slate-400">
-          <i data-lucide="shield" class="w-4 h-4 text-indigo-400"></i>
-          <span>APIキー・パスワード・接続文字列管理</span>
-        </div>
-
-        <div class="flex items-center gap-2 w-full sm:w-auto">
-          <div class="relative flex-1 sm:w-48">
-            <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-500"></i>
-            <input type="text" id="search-input" placeholder="検索..." class="w-full bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-sm sm:text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
-          </div>
-          <button id="btn-manage-tags" class="bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition shrink-0 border border-slate-700" title="タグ管理">
-            <i data-lucide="tags" class="w-3.5 h-3.5 text-indigo-400"></i>
-            タグ管理
-          </button>
-          <button id="btn-add-item" class="bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition shrink-0">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-            追加
-          </button>
-        </div>
-      </div>
-
-      <!-- Tag Filter Bar -->
-      <div id="tag-filter-container" class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-        <span class="text-[10px] text-slate-500 uppercase font-semibold shrink-0 mr-1">タグ絞り込み:</span>
-        <div id="tag-filters-list" class="flex items-center gap-1.5"></div>
-      </div>
-
-      <!-- Item List Section -->
-      <section class="space-y-1.5">
-        <div id="items-list" class="space-y-1.5"></div>
-      </section>
-
-    </main>
-  </div>
-
-  <!-- Detail Modal -->
-  <div id="detail-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
-      <div class="px-4 py-3 border-b border-slate-800 flex justify-between items-center bg-slate-900/50">
-        <div id="detail-tags-header" class="flex flex-wrap gap-1 min-w-0"></div>
-        <button id="btn-close-detail" class="text-slate-400 hover:text-white p-1 shrink-0">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div class="p-4 space-y-3 overflow-y-auto flex-1">
-        <div id="detail-memo-container" class="hidden">
-          <span class="text-[10px] text-slate-500 uppercase font-semibold">備考欄</span>
-          <p id="detail-memo" class="text-xs text-slate-300 mt-0.5 whitespace-pre-wrap"></p>
-        </div>
-        <div>
-          <div class="flex justify-between items-center mb-1">
-            <span class="text-[10px] text-slate-500 uppercase font-semibold">値 / キー</span>
-            <div class="flex items-center gap-2">
-              <button id="detail-btn-toggle-mask" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded flex items-center gap-1 transition">
-                <i data-lucide="eye" class="w-3 h-3"></i> 表示/隠す
-              </button>
-              <button id="detail-btn-copy" class="text-[11px] bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 px-2 py-1 rounded flex items-center gap-1 transition">
-                <i data-lucide="copy" class="w-3 h-3"></i> コピー
-              </button>
-            </div>
-          </div>
-          <pre id="detail-content-pre" class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs font-mono overflow-x-auto text-slate-200 whitespace-pre-wrap select-none blur-sm transition-all duration-200"><code><span id="detail-code-block"></span></code></pre>
-        </div>
-      </div>
-      <div class="px-4 py-2.5 border-t border-slate-800 flex justify-end gap-2 bg-slate-900/50">
-        <button id="detail-btn-edit" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-medium transition flex items-center gap-1">
-          <i data-lucide="pencil" class="w-3 h-3"></i> 編集
-        </button>
-        <button id="detail-btn-delete" class="px-3 py-1.5 bg-red-950/40 hover:bg-red-900/50 text-red-400 rounded-lg text-xs font-medium transition flex items-center gap-1">
-          <i data-lucide="trash-2" class="w-3 h-3"></i> 削除
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Tag Management Modal -->
-  <div id="tag-manage-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-md overflow-hidden shadow-2xl">
-      <div class="px-4 py-3 border-b border-slate-800 flex justify-between items-center bg-slate-900/50">
-        <h3 class="font-bold text-sm text-slate-100 flex items-center gap-1.5">
-          <i data-lucide="tags" class="w-4 h-4 text-indigo-400"></i> タグ一覧と編集
-        </h3>
-        <button id="btn-close-tag-modal" class="text-slate-400 hover:text-white p-1">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div class="p-4 space-y-3 max-h-[70vh] overflow-y-auto">
-        <div id="tag-manage-list" class="space-y-2"></div>
-      </div>
-      <div class="px-4 py-2.5 border-t border-slate-800 flex justify-end bg-slate-900/50">
-        <button id="btn-close-tag-modal-bottom" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium transition">閉じる</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Add/Edit Item Modal -->
-  <div id="item-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-md overflow-hidden shadow-2xl">
-      <div class="px-4 py-3 border-b border-slate-800 flex justify-between items-center">
-        <h3 id="modal-title" class="font-bold text-sm text-slate-100">新規キー追加</h3>
-        <button id="btn-close-modal" class="text-slate-400 hover:text-white p-1">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <form id="item-form" class="p-4 space-y-3">
-        <input type="hidden" id="item-id">
-        
-        <div>
-          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">タグ (カンマ区切り)</label>
-          <input type="text" id="item-tags" required placeholder="例: vercel, secret, api" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-sm sm:text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
-          <div id="existing-tags-suggestions" class="flex flex-wrap gap-1 mt-1.5"></div>
-        </div>
-
-        <div>
-          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">キー / パスワード / 値</label>
-          <textarea id="item-content" required rows="3" placeholder="APIキーや秘密の文字列を貼り付け" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-sm sm:text-xs text-slate-100 font-mono focus:outline-none focus:border-indigo-500"></textarea>
-        </div>
-
-        <div>
-          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">備考欄 (任意)</label>
-          <input type="text" id="item-memo" placeholder="用途など（例: 本番用Vercelトークン）" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-sm sm:text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
-          <button type="button" id="btn-cancel-modal" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium transition">キャンセル</button>
-          <button type="submit" id="btn-submit-item" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition">保存</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Firebase SDKs -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { 
-      getAuth, 
-      signInWithEmailAndPassword, 
-      createUserWithEmailAndPassword, 
-      signInWithPopup,
-      GoogleAuthProvider,
-      signOut, 
-      onAuthStateChanged 
-    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { 
-      getFirestore, 
-      collection, 
-      addDoc, 
-      updateDoc, 
-      deleteDoc, 
-      doc, 
-      query, 
-      where, 
-      onSnapshot, 
-      serverTimestamp 
-    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAoNZm6KwPQuWbC0W65sOh4soLMx1UoUrQ",
-      authDomain: "g-account-6f48b.firebaseapp.com",
-      projectId: "g-account-6f48b",
-      storageBucket: "g-account-6f48b.firebasestorage.app",
-      messagingSenderId: "719634797870",
-      appId: "1:719634797870:web:5e6c3affbed118aa8d16bf",
-      measurementId: "G-0WB2ZMX6K1"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const googleProvider = new GoogleAuthProvider();
-
-    let currentUser = null;
-    let items = [];
-    let searchQuery = '';
-    let selectedTags = new Set();
-    let activeDetailItem = null;
-    let isMasked = true;
-
-    // DOM
-    const loading = document.getElementById('loading');
-    const authContainer = document.getElementById('auth-container');
-    const appContainer = document.getElementById('app-container');
-    const authForm = document.getElementById('auth-form');
-    const authEmail = document.getElementById('auth-email');
-    const authPassword = document.getElementById('auth-password');
-    const authError = document.getElementById('auth-error');
-    const userNameText = document.getElementById('user-name-text');
-    const btnLogout = document.getElementById('btn-logout');
-    const btnGoogleLogin = document.getElementById('btn-google-login');
-
-    const itemsList = document.getElementById('items-list');
-    const searchInput = document.getElementById('search-input');
-    const tagFiltersList = document.getElementById('tag-filters-list');
-
-    const itemModal = document.getElementById('item-modal');
-    const modalTitle = document.getElementById('modal-title');
-    const itemForm = document.getElementById('item-form');
-    const itemIdInput = document.getElementById('item-id');
-    const itemTagsInput = document.getElementById('item-tags');
-    const itemContentInput = document.getElementById('item-content');
-    const itemMemoInput = document.getElementById('item-memo');
-    const existingTagsSuggestions = document.getElementById('existing-tags-suggestions');
-    const btnSubmitItem = document.getElementById('btn-submit-item');
-
-    const detailModal = document.getElementById('detail-modal');
-    const detailTagsHeader = document.getElementById('detail-tags-header');
-    const detailMemoContainer = document.getElementById('detail-memo-container');
-    const detailMemo = document.getElementById('detail-memo');
-    const detailCodeBlock = document.getElementById('detail-code-block');
-    const detailBtnCopy = document.getElementById('detail-btn-copy');
-    const detailBtnToggleMask = document.getElementById('detail-btn-toggle-mask');
-    const detailBtnEdit = document.getElementById('detail-btn-edit');
-    const detailBtnDelete = document.getElementById('detail-btn-delete');
-
-    const tagManageModal = document.getElementById('tag-manage-modal');
-    const tagManageList = document.getElementById('tag-manage-list');
-
-    function formatAuthInput(val) {
-      if (!val.includes('@')) {
-        return `${val.trim()}@devvault.local`;
-      }
-      return val.trim();
-    }
-
-    onAuthStateChanged(auth, (user) => {
-      loading.classList.add('hidden');
-      if (user) {
-        currentUser = user;
-        userNameText.textContent = user.displayName || user.email.replace('@devvault.local', '');
-        authContainer.classList.add('hidden');
-        appContainer.classList.remove('hidden');
-        subscribeItems();
-      } else {
-        currentUser = null;
-        authContainer.classList.remove('hidden');
-        appContainer.classList.add('hidden');
-      }
-      lucide.createIcons();
-    });
-
-    btnGoogleLogin.addEventListener('click', async () => {
-      authError.classList.add('hidden');
-      try {
-        await signInWithPopup(auth, googleProvider);
-      } catch (err) {
-        authError.textContent = "Googleログインエラー: " + err.message;
-        authError.classList.remove('hidden');
-      }
-    });
-
-    authForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      authError.classList.add('hidden');
-      try {
-        await signInWithEmailAndPassword(auth, formatAuthInput(authEmail.value), authPassword.value);
-      } catch (err) {
-        authError.textContent = "ログインエラー: IDまたはパスワードが正しくありません";
-        authError.classList.remove('hidden');
-      }
-    });
-
-    document.getElementById('btn-signup').addEventListener('click', async () => {
-      authError.classList.add('hidden');
-      if(!authEmail.value || !authPassword.value) {
-        authError.textContent = "IDとパスワードを入力してください";
-        authError.classList.remove('hidden');
-        return;
-      }
-      try {
-        await createUserWithEmailAndPassword(auth, formatAuthInput(authEmail.value), authPassword.value);
-      } catch (err) {
-        authError.textContent = "登録エラー: " + err.message;
-        authError.classList.remove('hidden');
-      }
-    });
-
-    btnLogout.addEventListener('click', () => signOut(auth));
-
-    function subscribeItems() {
-      if (!currentUser) return;
-      const loadTimer = setTimeout(() => loading.classList.add('hidden'), 4000);
-
-      onSnapshot(query(collection(db, "items"), where("userId", "==", currentUser.uid)), (snapshot) => {
-        clearTimeout(loadTimer);
-        loading.classList.add('hidden');
-        items = [];
-        snapshot.forEach((doc) => {
-          const data = doc.data();
-          let tags = Array.isArray(data.tags) ? data.tags : (typeof data.tags === 'string' ? data.tags.split(',').map(t => t.trim()).filter(Boolean) : []);
-          items.push({ id: doc.id, ...data, tags, content: data.content || '' });
-        });
-        renderTagFilters();
-        renderItems();
-      }, (error) => {
-        clearTimeout(loadTimer);
-        loading.classList.add('hidden');
-        console.error("Firestore Error:", error);
-      });
-    }
-
-    searchInput.addEventListener('input', (e) => {
-      searchQuery = e.target.value.toLowerCase();
-      renderItems();
-    });
-
-    function getAllTags() {
-      const allTags = new Set();
-      items.forEach(item => item.tags?.forEach(t => allTags.add(t)));
-      return Array.from(allTags);
-    }
-
-    function renderTagFilters() {
-      const tags = getAllTags();
-      const allSelected = selectedTags.size === 0;
-
-      let html = `<button onclick="toggleTagFilter('ALL')" class="px-2 py-1 rounded text-[11px] font-medium transition ${allSelected ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800'}">すべて</button>`;
-      
-      tags.forEach(tag => {
-        const isSelected = selectedTags.has(tag);
-        html += `<button onclick="toggleTagFilter('${escapeJs(tag)}')" class="px-2 py-1 rounded text-[11px] font-medium transition ${isSelected ? 'bg-indigo-600 text-white shadow' : 'bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800'}">#${escapeHtml(tag)}</button>`;
-      });
-
-      tagFiltersList.innerHTML = html;
-    }
-
-    window.toggleTagFilter = (tag) => {
-      if (tag === 'ALL') {
-        selectedTags.clear();
-      } else {
-        selectedTags.has(tag) ? selectedTags.delete(tag) : selectedTags.add(tag);
-      }
-      renderTagFilters();
-      renderItems();
-    };
-
-    function renderItems() {
-      const filtered = items.filter(item => {
-        const matchesSearch = item.content.toLowerCase().includes(searchQuery) || 
-                              (item.memo && item.memo.toLowerCase().includes(searchQuery)) ||
-                              (item.tags && item.tags.some(t => t.toLowerCase().includes(searchQuery)));
-        
-        let matchesTags = selectedTags.size === 0 || Array.from(selectedTags).every(t => item.tags?.includes(t));
-        return matchesSearch && matchesTags;
-      });
-
-      if(filtered.length === 0) {
-        itemsList.innerHTML = `<div class="py-12 text-center text-slate-600 text-xs">データがありません</div>`;
-        return;
-      }
-
-      itemsList.innerHTML = filtered.map(item => {
-        const maskedContent = isMasked ? '••••••••••••••••' : item.content;
-        return `
-          <div onclick="openDetail('${item.id}')" class="bg-slate-900 hover:bg-slate-800/80 border border-slate-800 rounded-lg px-3 py-2.5 flex items-center justify-between cursor-pointer transition group">
-            <div class="flex items-center gap-2.5 min-w-0 flex-1 mr-3">
-              <div class="flex items-center gap-1 shrink-0">
-                ${(item.tags || []).map(t => `<span class="text-[10px] bg-indigo-950/80 text-indigo-300 px-2 py-0.5 rounded border border-indigo-800/50 font-medium">#${escapeHtml(t)}</span>`).join('')}
-              </div>
-              <span class="text-xs font-mono text-slate-400 truncate ml-1">${escapeHtml(maskedContent)}</span>
-              ${item.memo ? `<span class="text-[11px] text-slate-500 truncate hidden md:inline ml-2">(${escapeHtml(item.memo)})</span>` : ''}
-            </div>
-            <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
-              <button onclick="toggleMaskGlobal(event)" class="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded transition" title="表示/隠す切替">
-                <i data-lucide="${isMasked ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>
-              </button>
-              <button onclick="copyToClipboard('${escapeJs(item.content)}')" class="p-1.5 bg-slate-800 hover:bg-indigo-600/30 text-slate-400 hover:text-indigo-300 rounded transition" title="コピー">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              </button>
-              <button onclick="openDetail('${item.id}')" class="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded transition" title="詳細">
-                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      lucide.createIcons();
-    }
-
-    window.toggleMaskGlobal = (e) => {
-      e.stopPropagation();
-      isMasked = !isMasked;
-      renderItems();
-    };
-
-    window.openDetail = (id) => {
-      const item = items.find(i => i.id === id);
-      if(!item) return;
-      activeDetailItem = item;
-      
-      detailTagsHeader.innerHTML = (item.tags || []).map(t => `<span class="text-[11px] bg-indigo-950 border border-indigo-800/60 text-indigo-300 px-2.5 py-0.5 rounded font-medium">#${escapeHtml(t)}</span>`).join('');
-
-      if(item.memo) {
-        detailMemo.textContent = item.memo;
-        detailMemoContainer.classList.remove('hidden');
-      } else {
-        detailMemoContainer.classList.add('hidden');
-      }
-
-      detailCodeBlock.textContent = item.content || '';
-      
-      const pre = document.getElementById('detail-content-pre');
-      pre.classList.add('select-none', 'blur-sm');
-      detailBtnToggleMask.innerHTML = `<i data-lucide="eye" class="w-3 h-3"></i> 表示/隠す`;
-
-      detailModal.classList.remove('hidden');
-      lucide.createIcons();
-    };
-
-    document.getElementById('btn-close-detail').addEventListener('click', () => detailModal.classList.add('hidden'));
-
-    detailBtnCopy.addEventListener('click', () => {
-      if(activeDetailItem) copyToClipboard(activeDetailItem.content);
-    });
-
-    detailBtnToggleMask.addEventListener('click', () => {
-      const pre = document.getElementById('detail-content-pre');
-      if(pre.classList.contains('select-none')) {
-        pre.classList.remove('select-none', 'blur-sm');
-        detailBtnToggleMask.innerHTML = `<i data-lucide="eye-off" class="w-3 h-3"></i> 隠す`;
-      } else {
-        pre.classList.add('select-none', 'blur-sm');
-        detailBtnToggleMask.innerHTML = `<i data-lucide="eye" class="w-3 h-3"></i> 表示`;
-      }
-      lucide.createIcons();
-    });
-
-    detailBtnEdit.addEventListener('click', () => {
-      detailModal.classList.add('hidden');
-      editItem(activeDetailItem.id);
-    });
-
-    detailBtnDelete.addEventListener('click', async () => {
-      if(activeDetailItem && confirm("この項目を削除しますか？")) {
-        try {
-          await deleteDoc(doc(db, "items", activeDetailItem.id));
-          detailModal.classList.add('hidden');
-        } catch(err) {
-          alert("削除失敗: " + err.message);
-        }
-      }
-    });
-
-    // Tag Management Modal
-    document.getElementById('btn-manage-tags').addEventListener('click', () => {
-      renderTagManageList();
-      tagManageModal.classList.remove('hidden');
-    });
-
-    document.getElementById('btn-close-tag-modal').addEventListener('click', () => tagManageModal.classList.add('hidden'));
-    document.getElementById('btn-close-tag-modal-bottom').addEventListener('click', () => tagManageModal.classList.add('hidden'));
-
-    function renderTagManageList() {
-      const tags = getAllTags();
-      if(tags.length === 0) {
-        tagManageList.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">登録されているタグはありません</p>`;
-        return;
-      }
-      tagManageList.innerHTML = tags.map(tag => `
-        <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-lg p-2.5">
-          <span class="text-xs text-indigo-300 font-medium">#${escapeHtml(tag)}</span>
-          <div class="flex items-center gap-1.5">
-            <button onclick="renameTag('${escapeJs(tag)}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs rounded transition">名称変更</button>
-            <button onclick="deleteTagGlobally('${escapeJs(tag)}')" class="px-2.5 py-1 bg-red-950/40 hover:bg-red-900/50 text-red-400 text-xs rounded transition">削除</button>
-          </div>
-        </div>
-      `).join('');
-      lucide.createIcons();
-    }
-
-    window.renameTag = async (oldTag) => {
-      const newTag = prompt(`「${oldTag}」の新しいタグ名:`, oldTag);
-      if(!newTag || newTag.trim() === '' || newTag === oldTag) return;
-      const clean = newTag.trim();
-      try {
-        const promises = items.filter(i => i.tags?.includes(oldTag)).map(i => updateDoc(doc(db, "items", i.id), { tags: i.tags.map(t => t === oldTag ? clean : t) }));
-        await Promise.all(promises);
-        if(selectedTags.has(oldTag)) { selectedTags.delete(oldTag); selectedTags.add(clean); }
-        renderTagManageList();
-      } catch(err) { alert("変更失敗: " + err.message); }
-    };
-
-    window.deleteTagGlobally = async (targetTag) => {
-      if(!confirm(`タグ「#${targetTag}」を削除しますか？`)) return;
-      try {
-        const promises = items.filter(i => i.tags?.includes(targetTag)).map(i => updateDoc(doc(db, "items", i.id), { tags: i.tags.filter(t => t !== targetTag) }));
-        await Promise.all(promises);
-        selectedTags.delete(targetTag);
-        renderTagManageList();
-      } catch(err) { alert("削除失敗: " + err.message); }
-    };
-
-    // Add/Edit Item Modal
-    document.getElementById('btn-add-item').addEventListener('click', () => {
-      itemIdInput.value = '';
-      itemForm.reset();
-      modalTitle.textContent = "新規キー追加";
-      renderExistingTagSuggestions();
-      itemModal.classList.remove('hidden');
-    });
-
-    const closeItemModal = () => itemModal.classList.add('hidden');
-    document.getElementById('btn-close-modal').addEventListener('click', closeItemModal);
-    document.getElementById('btn-cancel-modal').addEventListener('click', closeItemModal);
-
-    function renderExistingTagSuggestions() {
-      const tags = getAllTags();
-      existingTagsSuggestions.innerHTML = tags.length === 0 ? '' : 
-        `<span class="text-[10px] text-slate-500 w-full block mb-0.5">クリックして追加:</span>` + 
-        tags.map(t => `<button type="button" onclick="appendTagToInput('${escapeJs(t)}')" class="text-[10px] bg-slate-950 hover:bg-slate-800 text-indigo-300 border border-slate-800 px-2 py-0.5 rounded transition">#${escapeHtml(t)}</button>`).join('');
-    }
-
-    window.appendTagToInput = (tag) => {
-      const current = itemTagsInput.value.trim();
-      const arr = current ? current.split(',').map(s => s.trim()).filter(Boolean) : [];
-      if(!arr.includes(tag)) { arr.push(tag); itemTagsInput.value = arr.join(', '); }
-    };
-
-    itemForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if(!currentUser) return;
-
-      const id = itemIdInput.value;
-      const tagsArray = itemTagsInput.value.split(',').map(t => t.trim()).filter(Boolean);
-
-      const data = {
-        userId: currentUser.uid,
-        tags: tagsArray,
-        content: itemContentInput.value,
-        memo: itemMemoInput.value,
-        updatedAt: serverTimestamp()
-      };
-
-      btnSubmitItem.disabled = true;
-      btnSubmitItem.textContent = "保存中...";
-
-      try {
-        if(id) {
-          await updateDoc(doc(db, "items", id), data);
-        } else {
-          await addDoc(collection(db, "items"), data);
-        }
-        closeItemModal();
-      } catch (err) {
-        alert("保存失敗: " + err.message);
-      } finally {
-        btnSubmitItem.disabled = false;
-        btnSubmitItem.textContent = "保存";
-      }
-    });
-
-    window.editItem = (id) => {
-      const item = items.find(i => i.id === id);
-      if(!item) return;
-      itemIdInput.value = item.id;
-      itemTagsInput.value = Array.isArray(item.tags) ? item.tags.join(', ') : '';
-      itemContentInput.value = item.content || '';
-      itemMemoInput.value = item.memo || '';
-      modalTitle.textContent = "キーを編集";
-      renderExistingTagSuggestions();
-      itemModal.classList.remove('hidden');
-    };
-
-    window.copyToClipboard = (text) => {
-      navigator.clipboard.writeText(text).then(() => {
-        const toast = document.getElementById('toast');
-        toast.classList.remove('opacity-0', 'pointer-events-none');
-        setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none'), 1800);
-      });
-    };
-
-    function escapeHtml(str) {
-      if(!str) return '';
-      return String(str).replace(/[&<>"']/g, function(m) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
-      });
-    }
-    function escapeJs(str) {
-      if(!str) return '';
-      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n');
-    }
-  </script>
-</body>
-</html>
+  <aside class="editor-side" aria-label="編集ツール">
+   <div class="toolbar" id="tools">
+    <button class="tool active" data-tool="pen" title="ペン" aria-label="ペン">✎</button><button class="tool" data-tool="circle" title="丸" aria-label="丸">◯</button><button class="tool" data-tool="rect" title="四角" aria-label="四角">□</button><button class="tool" data-tool="arrow" title="矢印" aria-label="矢印">↗</button><button class="tool" data-tool="text" title="文字" aria-label="文字">T</button><button class="tool" data-tool="number" title="番号" aria-label="番号">①</button><button class="tool color-tool" id="openColorModal" title="色を選ぶ" aria-label="現在の色を選ぶ"><span id="colorIndicator" class="color-indicator" style="background:#ff0000"></span></button>
+   </div>
+   <div class="text-controls" id="textControls"><div class="text-control-head"><strong>文字</strong><span class="muted">編集中</span></div><div class="text-control-row"><label>サイズ <input id="textSize" type="range" min="8" max="240" value="36"></label><input id="textSizeNumber" type="number" min="8" max="240" value="36" aria-label="文字サイズ px"><span class="muted">px</span></div><div class="text-control-row"><label>回転 <input id="textRotation" type="range" min="-180" max="180" value="0"></label><span id="rotationValue">0°</span><label>向き <select id="textDirection"><option value="horizontal">横</option><option value="vertical">縦</option></select></label><input id="textColor" type="color" value="#f04444" hidden></div><div class="row text-control-actions"><button class="btn secondary" id="deleteText">削除</button><button class="btn" id="finishText">完了</button></div></div>
+  </aside>
+ </div>
+ <div class="editor-controls"><div class="options"><span class="muted">太さ</span><input id="width" type="range" min="2" max="18" value="6"></div></div>
+
+ <div class="text-list"><strong>配置した文字</strong><div class="muted">変更したい文字の「編集」を押してください。</div><div class="text-list-items" id="textListItems"></div></div>
+ <div class="save-actions"><button class="btn secondary" id="saveBtn">保存する</button><button class="btn" id="exportBtn">書き出す</button></div>
+ <p class="note">編集内容は保存すると、このブラウザ内に記録されます。ブラウザのデータ削除や端末変更で消える場合があります。</p>
+</section>
+
+<section id="library" class="screen">
+ <div class="sectionhead"><div><h1>マイ画像</h1><div class="muted">この端末に保存した画像</div></div><button class="btn secondary" id="newImage">＋ 新規</button></div>
+ <div id="imageList" class="thumbgrid"></div>
+</section>
+<section id="settings" class="screen">
+ <h1>設定</h1>
+ <div class="card"><strong>PicNote 試作品 1.1</strong><p class="muted">現在はログイン不要の端末内保存版です。</p></div>
+ <div class="card"><strong>データについて</strong><p class="muted">画像と編集内容は利用中のブラウザ内に保存されます。共有サーバーへの送信は行いません。</p></div>
+ <div class="card"><strong>今後の予定</strong><p class="muted">共有コード、閲覧専用・共同編集、期限延長、任意ログインなどを順次追加する予定です。</p></div>
+</section>
+</main>
+<nav><button class="active" data-screen="home"><b>⌂</b>ホーム</button><button data-screen="library"><b>▤</b>マイ画像</button><button data-screen="share"><b>↗</b>共有</button><button data-screen="settings"><b>⚙</b>設定</button></nav>
+</div>
+<input id="galleryInput" type="file" accept="image/*" hidden>
+<input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+<div class="modalback" id="textModal"><div class="modal"><h2>文字を追加</h2><div class="muted">画像上に表示する文字を入力してください。</div><input id="textValue" maxlength="60" placeholder="例：ここを確認"><div class="row"><button class="btn secondary" id="cancelText" style="flex:1">キャンセル</button><button class="btn" id="confirmText" style="flex:1">追加する</button></div></div></div>
+<div class="modalback" id="colorModal"><div class="modal color-modal"><div class="row between"><h2 style="margin:0">色を選ぶ</h2><button class="btn ghost" id="closeColorModal">閉じる</button></div><p class="muted">原色パレットまたはカラーピッカーから選択できます。</p><div class="swatches" id="colorSwatches"><button class="swatch" data-color="#ff0000" style="background:#ff0000" aria-label="赤"></button><button class="swatch" data-color="#ff8000" style="background:#ff8000" aria-label="橙"></button><button class="swatch" data-color="#ffff00" style="background:#ffff00" aria-label="黄"></button><button class="swatch" data-color="#00a000" style="background:#00a000" aria-label="緑"></button><button class="swatch" data-color="#0000ff" style="background:#0000ff" aria-label="青"></button><button class="swatch" data-color="#8000ff" style="background:#8000ff" aria-label="紫"></button><button class="swatch" data-color="#000000" style="background:#000000" aria-label="黒"></button><button class="swatch" data-color="#ffffff" style="background:#ffffff" aria-label="白"></button><button class="swatch" data-color="#808080" style="background:#808080" aria-label="灰"></button><button class="swatch" data-color="#ff69b4" style="background:#ff69b4" aria-label="桃"></button><button class="swatch" data-color="#00ffff" style="background:#00ffff" aria-label="水色"></button><button class="swatch" data-color="#8b4513" style="background:#8b4513" aria-label="茶"></button></div><label class="muted">自由な色を細かく調整</label><input id="colorPicker" type="color" value="#f04444"><div class="row" style="margin-top:14px"><button class="btn secondary" id="eyedropperBtn" style="flex:1">スポイトで画像から取得</button><button class="btn" id="applyColor" style="flex:1">この色を使う</button></div><p class="note">スポイトを押した後、編集画面の画像上で色を取得したい場所をタップしてください。</p></div></div>
+<div class="modalback" id="imageAdjustModal"><div class="modal adjust-modal"><div class="row between"><h2 style="margin:0">画像の調整</h2><button class="btn ghost" id="closeImageAdjust">閉じる</button></div><p class="muted">注釈を重ねた状態で確認しながら、画像の向き・大きさを調整できます。</p><div class="adjust-preview-wrap"><canvas id="adjustPreview" width="900" height="650"></canvas></div><label class="zoomline">画像の角度 <input id="imageRotation" type="range" min="-180" max="180" step="1" value="0"><input id="imageRotationNumber" type="number" min="-180" max="180" step="1" value="0" style="width:68px;padding:6px;border:1px solid var(--line);border-radius:8px"><span>°</span></label><label class="zoomline">画像の縮尺 <input id="imageScale" type="range" min="25" max="300" value="100"><input id="imageScaleNumber" type="number" min="25" max="300" step="1" value="100" style="width:68px;padding:6px;border:1px solid var(--line);border-radius:8px"><span>%</span></label><label class="zoomline">横方向の縮尺 <input id="imageScaleX" type="range" min="25" max="300" value="100"><input id="imageScaleXNumber" type="number" min="25" max="300" step="1" value="100" style="width:68px;padding:6px;border:1px solid var(--line);border-radius:8px"><span>%</span></label><label class="zoomline">縦方向の縮尺 <input id="imageScaleY" type="range" min="25" max="300" value="100"><input id="imageScaleYNumber" type="number" min="25" max="300" step="1" value="100" style="width:68px;padding:6px;border:1px solid var(--line);border-radius:8px"><span>%</span></label><div class="focus-help muted">「画像の縮尺」は従来どおり縦横を同じ比率で変更します。「横方向」「縦方向」は個別調整用です。プレビューでは画像全体が見えるよう縮小表示します。</div><div class="focus-help muted">プレビュー上で拡大の中心にしたい場所をタップしてください。</div><div class="row" style="margin:10px 0"><button class="btn secondary" id="resetImageAdjust">元に戻す</button><button class="btn" id="applyImageAdjust">調整を反映</button></div><p class="note">縮尺を変えると、選択した中心位置を基準に画像と注釈が一緒に拡大・縮小されます。</p></div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const canvas=$('#canvas'),ctx=canvas.getContext('2d'),adjustPreview=$('#adjustPreview'),adjustCtx=adjustPreview.getContext('2d');
+let baseImage=null, baseData='', renderBounds={minX:0,minY:0,maxX:900,maxY:650}, eyedropperMode=false, pendingColor='#f04444', annotations=[], history=[], editLog=[], tool='pen', color='#f04444', toolColors={pen:'#f04444',circle:'#f04444',rect:'#f04444',arrow:'#f04444',text:'#f04444',number:'#f04444'}, lineWidth=6, drawing=false, start=null, current=null, numberCount=1, activeId=null, selectedText=null, selectedTextBefore=null, draggingText=false, dragOffset=null, textEditing=false, imageZoom=100, imageScale=1, imageScaleX=1, imageScaleY=1, imageRotation=0, imagePivotX=450, imagePivotY=325, sourceW=900, sourceH=650, adjustDraft={scale:1,scaleX:1,scaleY:1,rotation:0,pivotX:450,pivotY:325}, adjustOriginal={scale:1,scaleX:1,scaleY:1,rotation:0,pivotX:450,pivotY:325};
+const DB='picnote-local', STORE='images';
+function dbOpen(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function dbPut(item){const db=await dbOpen();return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(item);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+async function dbAll(){const db=await dbOpen();return new Promise((res,rej)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result.sort((a,b)=>b.updated-a.updated));r.onerror=()=>rej(r.error)})}
+async function dbDelete(id){const db=await dbOpen();return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+function showScreen(name){$$('.screen').forEach(x=>x.classList.remove('active'));const el=$('#'+name);if(el)el.classList.add('active');$$('nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));if(name==='library')renderLibrary();if(name==='share'){alert('共有機能は次の開発段階で追加します。');showScreen('home')}}
+function setBase(data, savedAnnotations=null, savedLog=[], savedScale=1, savedCanvasWidth=null, savedCanvasHeight=null,savedRotation=0,savedPivotX=null,savedPivotY=null,savedScaleX=1,savedScaleY=1){baseData=data;const img=new Image();img.onload=()=>{baseImage=img;const legacyScale=Math.min(1,1200/img.width,1000/img.height);const oldW=savedCanvasWidth||Math.round(img.width*legacyScale),oldH=savedCanvasHeight||Math.round(img.height*legacyScale);const fitScale=Math.min(1,2400/img.width,2400/img.height);sourceW=Math.max(1,Math.round(img.width*fitScale));sourceH=Math.max(1,Math.round(img.height*fitScale));annotations=JSON.parse(JSON.stringify(savedAnnotations||[]));if(oldW!==sourceW||oldH!==sourceH){const sx=sourceW/oldW,sy=sourceH/oldH;annotations=annotations.map(a=>{if(a.x!==undefined)a.x*=sx;if(a.x2!==undefined)a.x2*=sx;if(a.y!==undefined)a.y*=sy;if(a.y2!==undefined)a.y2*=sy;if(a.points)a.points.forEach(p=>{p.x*=sx;p.y*=sy});if(a.width)a.width*=Math.min(sx,sy);if(a.size)a.size*=sx;return a})}history=[];editLog=Array.isArray(savedLog)?savedLog:[];selectedText=null;$('#textControls').classList.remove('show');$('#imageAdjustModal').classList.remove('show');textEditing=false;imageScale=Number(savedScale)||1;imageScaleX=Number(savedScaleX)||1;imageScaleY=Number(savedScaleY)||1;imageRotation=Number(savedRotation)||0;imagePivotX=savedPivotX!==null&&savedPivotX!==undefined&&Number.isFinite(Number(savedPivotX))?Number(savedPivotX):sourceW/2;imagePivotY=savedPivotY!==null&&savedPivotY!==undefined&&Number.isFinite(Number(savedPivotY))?Number(savedPivotY):sourceH/2;$('#imageScale').value=Math.round(imageScale*100);$('#imageScaleNumber').value=Math.round(imageScale*100);$('#imageRotation').value=imageRotation;$('#imageRotationNumber').value=imageRotation;$('#editorZoom').value=100;$('#editorZoomValue').textContent='100%';imageZoom=100;canvas.style.width='';canvas.style.height='';activeId=activeId||null;numberCount=annotations.filter(a=>a.type==='number').length+1;showScreen('editor');render();updateHistoryUI();renderTextList();requestAnimationFrame(()=>{updateCanvasZoom();const w=$('.canvas-wrap');if(w)w.scrollTo({left:0,top:0})})};img.src=data}
+function render(){if(!baseImage){ctx.clearRect(0,0,canvas.width,canvas.height);return}const rad=imageRotation*Math.PI/180,co=Math.cos(rad),si=Math.sin(rad),sx=Math.max(.01,imageScale*imageScaleX),sy=Math.max(.01,imageScale*imageScaleY);const pts=[[0,0],[sourceW,0],[sourceW,sourceH],[0,sourceH]].map(([x,y])=>{const u=(x-imagePivotX)*sx,v=(y-imagePivotY)*sy;return{x:co*u-si*v,y:si*u+co*v}});const minX=Math.min(...pts.map(p=>p.x)),maxX=Math.max(...pts.map(p=>p.x)),minY=Math.min(...pts.map(p=>p.y)),maxY=Math.max(...pts.map(p=>p.y));renderBounds={minX,minY,maxX,maxY};const outW=Math.max(1,Math.ceil(maxX-minX)),outH=Math.max(1,Math.ceil(maxY-minY));if(canvas.width!==outW)canvas.width=outW;if(canvas.height!==outH)canvas.height=outH;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.save();ctx.translate(-minX,-minY);ctx.rotate(rad);ctx.scale(sx,sy);ctx.translate(-imagePivotX,-imagePivotY);ctx.drawImage(baseImage,0,0,sourceW,sourceH);annotations.forEach(a=>drawAnnotation(a));if(drawing&&current)drawAnnotation(current);ctx.restore();if($('#imageAdjustModal')?.classList.contains('show'))renderAdjustPreview()}
+function renderAdjustPreview(){if(!baseImage||!adjustCtx)return;adjustPreview.width=canvas.width;adjustPreview.height=canvas.height;adjustCtx.clearRect(0,0,adjustPreview.width,adjustPreview.height);adjustCtx.drawImage(canvas,0,0);}
+function drawAnnotation(a){ctx.save();ctx.strokeStyle=a.color;ctx.fillStyle=a.color;ctx.lineWidth=a.width;ctx.lineCap='round';ctx.lineJoin='round';if(a.type==='pen'){ctx.beginPath();a.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke()}else if(a.type==='circle'){ctx.beginPath();ctx.ellipse((a.x+a.x2)/2,(a.y+a.y2)/2,Math.abs(a.x2-a.x)/2,Math.abs(a.y2-a.y)/2,0,0,Math.PI*2);ctx.stroke()}else if(a.type==='rect'){ctx.strokeRect(a.x,a.y,a.x2-a.x,a.y2-a.y)}else if(a.type==='arrow'){const dx=a.x2-a.x,dy=a.y2-a.y,ang=Math.atan2(dy,dx),head=18;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x2,a.y2);ctx.stroke();ctx.beginPath();ctx.moveTo(a.x2,a.y2);ctx.lineTo(a.x2-head*Math.cos(ang-.55),a.y2-head*Math.sin(ang-.55));ctx.moveTo(a.x2,a.y2);ctx.lineTo(a.x2-head*Math.cos(ang+.55),a.y2-head*Math.sin(ang+.55));ctx.stroke()}else if(a.type==='text'||a.type==='number'){ctx.translate(a.x,a.y);ctx.rotate((a.rotation||0)*Math.PI/180);ctx.font=`bold ${a.size||34}px sans-serif`;ctx.textBaseline='alphabetic';ctx.lineWidth=4;ctx.strokeStyle='#ffffff';ctx.fillStyle=a.color;if(a.direction==='vertical'){[...a.text].forEach((ch,i)=>{ctx.strokeText(ch,0,i*(a.size||34));ctx.fillText(ch,0,i*(a.size||34))})}else{ctx.strokeText(a.text,0,0);ctx.fillText(a.text,0,0)}}ctx.restore()}
+function pos(e){const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)*canvas.width/r.width+renderBounds.minX,y=(e.clientY-r.top)*canvas.height/r.height+renderBounds.minY,rad=-imageRotation*Math.PI/180,rx=x*Math.cos(rad)-y*Math.sin(rad),ry=x*Math.sin(rad)+y*Math.cos(rad);return{x:rx/(imageScale*imageScaleX)+imagePivotX,y:ry/(imageScale*imageScaleY)+imagePivotY}}
+function snapshot(label='編集'){history.push(JSON.stringify(annotations));if(history.length>50)history.shift();logAction(label)}
+function logAction(label){editLog.push({label,time:Date.now()});if(editLog.length>100)editLog.shift();updateHistoryUI()}
+function updateHistoryUI(){const last=editLog[editLog.length-1];$('#lastAction').textContent='最後の操作：'+(last?last.label:'編集開始');$('#historyList').innerHTML='';[...editLog].reverse().forEach(x=>{const li=document.createElement('li');li.textContent=x.label+' · '+new Date(x.time).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});$('#historyList').append(li)})}
+function selectText(a,editing=false){selectedText=a;textEditing=!!a&&editing;selectedTextBefore=a?JSON.parse(JSON.stringify(a)):null;$('#textControls').classList.toggle('show',textEditing);if(a){$('#textSize').value=a.size||36;$('#textSizeNumber').value=a.size||36;$('#textColor').value=a.color||'#f04444';color=a.color||color;updateColorIndicator(color);$('#colorPicker').value=color;$('#textDirection').value=a.direction||'horizontal';$('#textRotation').value=a.rotation||0;$('#rotationValue').textContent=(a.rotation||0)+'°'}renderTextList();render()}
+function renderTextList(){const box=$('#textListItems');if(!box)return;box.innerHTML='';const texts=annotations.filter(a=>a.type==='text');if(!texts.length){box.innerHTML='<div class="muted">まだ文字はありません。</div>';return}texts.forEach((a,i)=>{const row=document.createElement('div');row.className='text-item';const label=document.createElement('span');label.textContent=a.text;const edit=document.createElement('button');edit.className='btn secondary';edit.textContent='編集';edit.onclick=()=>{selectText(a,true);$('#textControls').scrollIntoView({behavior:'smooth',block:'nearest'})};const del=document.createElement('button');del.className='btn ghost';del.textContent='削除';del.onclick=()=>{snapshot('文字を削除');annotations=annotations.filter(x=>x!==a);if(selectedText===a)selectText(null);render();renderTextList()};row.append(label,edit,del);box.append(row)})}
+canvas.addEventListener('pointerdown',e=>{if(!baseImage)return;if(eyedropperMode){const r=canvas.getBoundingClientRect(),x=Math.max(0,Math.min(canvas.width-1,Math.floor((e.clientX-r.left)*canvas.width/r.width))),y=Math.max(0,Math.min(canvas.height-1,Math.floor((e.clientY-r.top)*canvas.height/r.height)));try{const d=ctx.getImageData(x,y,1,1).data;const hex='#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('');pendingColor=hex;$('#colorPicker').value=hex;applyPickedColor(hex);$('#colorModal').classList.remove('show');}catch(err){alert('この場所の色を取得できませんでした。');}eyedropperMode=false;return;}const p=pos(e);if(textEditing&&selectedText){draggingText=true;dragOffset={x:p.x-selectedText.x,y:p.y-selectedText.y};canvas.setPointerCapture(e.pointerId);return}if(textEditing)return;if(tool==='text'){pendingPoint=p;$('#textValue').value='';$('#textModal').classList.add('show');return}snapshot(tool==='pen'?'ペンで描画':tool==='circle'?'丸を追加':tool==='rect'?'四角を追加':tool==='arrow'?'矢印を追加':'番号を追加');drawing=true;start=p;if(tool==='pen')current={type:'pen',points:[p],color,width:lineWidth};else if(tool==='number')current={type:'number',x:p.x,y:p.y,text:String(numberCount++),color,width:lineWidth,size:42};else current={type:tool,x:p.x,y:p.y,x2:p.x,y2:p.y,color,width:lineWidth};canvas.setPointerCapture(e.pointerId);render()});
+canvas.addEventListener('pointermove',e=>{const p=pos(e);if(draggingText&&selectedText){selectedText.x=p.x-dragOffset.x;selectedText.y=p.y-dragOffset.y;render();return}if(!drawing)return;if(tool==='pen')current.points.push(p);else{current.x2=p.x;current.y2=p.y}render()});
+function finish(){if(draggingText){draggingText=false;if(selectedTextBefore){const idx=annotations.indexOf(selectedText);if(idx>=0){const snap=JSON.parse(JSON.stringify(annotations));snap[idx]=selectedTextBefore;history.push(JSON.stringify(snap));if(history.length>50)history.shift()}}logAction('文字の位置を変更');selectedTextBefore=JSON.parse(JSON.stringify(selectedText));renderTextList();return}if(!drawing)return;drawing=false;if(current)annotations.push(current);current=null;render();renderTextList()}
+canvas.addEventListener('pointerup',finish);canvas.addEventListener('pointercancel',finish);
+let pendingPoint=null;
+$('#confirmText').onclick=()=>{const t=$('#textValue').value.trim();if(t&&pendingPoint){snapshot();const a={type:'text',x:pendingPoint.x,y:pendingPoint.y,text:t,color,width:lineWidth,size:36,direction:'horizontal',rotation:0};annotations.push(a);selectText(a,true);logAction('テキストを追加');render();renderTextList()}$('#textModal').classList.remove('show')};
+$('#cancelText').onclick=()=>$('#textModal').classList.remove('show');
+$$('[data-tool]').forEach(b=>b.onclick=()=>{if(textEditing)selectText(null);tool=b.dataset.tool;color=toolColors[tool]||'#f04444';$('#colorPicker').value=color;updateColorIndicator(color);$$('[data-tool]').forEach(x=>x.classList.toggle('active',x===b))});
+function updateColorIndicator(next){const chip=$('#colorIndicator');if(chip)chip.style.background=next||'#ff0000';}
+function setToolColor(next){color=next;toolColors[tool]=next;updateColorIndicator(next);if(selectedText&&textEditing){selectedText.color=next;$('#textColor').value=next;render();commitTextStyle('文字色を変更');}}
+function applyPickedColor(next){setToolColor(next);$('#colorModal').classList.remove('show');eyedropperMode=false;}
+$('#openColorModal').onclick=()=>{pendingColor=selectedText&&textEditing?selectedText.color:(toolColors[tool]||color);updateColorIndicator(pendingColor);$('#colorPicker').value=pendingColor;$$('#colorSwatches [data-color]').forEach(x=>x.classList.toggle('selected',x.dataset.color.toLowerCase()===pendingColor.toLowerCase()));$('#colorModal').classList.add('show')};
+$('#closeColorModal').onclick=()=>{$('#colorModal').classList.remove('show');eyedropperMode=false};$('#colorModal').addEventListener('click',e=>{if(e.target===$('#colorModal')){$('#colorModal').classList.remove('show');eyedropperMode=false}});
+$('#colorPicker').oninput=e=>{pendingColor=e.target.value;$$('#colorSwatches [data-color]').forEach(x=>x.classList.toggle('selected',x.dataset.color.toLowerCase()===pendingColor.toLowerCase()))};
+$$('#colorSwatches [data-color]').forEach(b=>b.onclick=()=>{pendingColor=b.dataset.color;$('#colorPicker').value=pendingColor;applyPickedColor(pendingColor)});
+$('#applyColor').onclick=()=>applyPickedColor($('#colorPicker').value);
+$('#eyedropperBtn').onclick=()=>{$('#colorModal').classList.remove('show');eyedropperMode=true;alert('画像上の色を取得したい場所をタップしてください。')};
+$('#width').oninput=e=>lineWidth=+e.target.value;
+$('#undoBtn').onclick=()=>{if(history.length){annotations=JSON.parse(history.pop());numberCount=annotations.filter(a=>a.type==='number').length+1;selectText(null);logAction('編集を取り消し');render();renderTextList()}};
+$('#historyBtn').onclick=()=>$('#historyPanel').classList.toggle('show');
+$('#openImageAdjust').onclick=()=>{$('#imageAdjustModal').classList.add('show');syncAdjustPreview()};$('#closeImageAdjust').onclick=()=>$('#imageAdjustModal').classList.remove('show');$('#imageAdjustModal').addEventListener('click',e=>{if(e.target===$('#imageAdjustModal'))$('#imageAdjustModal').classList.remove('show')});
+function setTextSize(v){v=Math.max(8,Math.min(240,Math.round(Number(v)||8)));if(selectedText){selectedText.size=v;$('#textSize').value=v;$('#textSizeNumber').value=v;render()}}$('#textSize').oninput=e=>setTextSize(e.target.value);$('#textSizeNumber').oninput=e=>setTextSize(e.target.value);$('#textSizeNumber').onchange=()=>commitTextStyle('文字サイズを変更');$('#textColor').oninput=e=>{if(selectedText){selectedText.color=e.target.value;render()}};$('#textDirection').onchange=e=>{if(selectedText){selectedText.direction=e.target.value;render();commitTextStyle('文字の向きを変更')}};$('#textRotation').oninput=e=>{if(selectedText){selectedText.rotation=+e.target.value;$('#rotationValue').textContent=e.target.value+'°';render()}};$('#textRotation').onchange=()=>commitTextStyle('文字を回転');function commitTextStyle(label){if(!selectedText||!selectedTextBefore)return;const idx=annotations.indexOf(selectedText);if(idx>=0){const snap=JSON.parse(JSON.stringify(annotations));snap[idx]=selectedTextBefore;history.push(JSON.stringify(snap));if(history.length>50)history.shift()}logAction(label);selectedTextBefore=JSON.parse(JSON.stringify(selectedText));renderTextList()}$('#textSize').onchange=()=>commitTextStyle('文字サイズを変更');$('#textColor').onchange=()=>commitTextStyle('文字色を変更');$('#deleteText').onclick=()=>{if(!selectedText)return;snapshot('文字を削除');annotations=annotations.filter(a=>a!==selectedText);selectText(null);render()};$('#finishText').onclick=()=>{if(selectedText){logAction('文字の編集を確定');}selectText(null);renderTextList()};
+
+function syncAdjustPreview(){imageScale=adjustDraft.scale;imageScaleX=adjustDraft.scaleX;imageScaleY=adjustDraft.scaleY;imageRotation=adjustDraft.rotation;imagePivotX=adjustDraft.pivotX;imagePivotY=adjustDraft.pivotY;$('#imageScale').value=Math.round(imageScale*100);$('#imageScaleNumber').value=Math.round(imageScale*100);$('#imageScaleX').value=Math.round(imageScaleX*100);$('#imageScaleXNumber').value=Math.round(imageScaleX*100);$('#imageScaleY').value=Math.round(imageScaleY*100);$('#imageScaleYNumber').value=Math.round(imageScaleY*100);$('#imageRotation').value=imageRotation;$('#imageRotationNumber').value=imageRotation;render();updateCanvasZoom();renderAdjustPreview()}
+$('#openImageAdjust').onclick=()=>{adjustDraft={scale:imageScale,scaleX:imageScaleX,scaleY:imageScaleY,rotation:imageRotation,pivotX:imagePivotX,pivotY:imagePivotY};adjustOriginal={...adjustDraft};$('#imageAdjustModal').classList.add('show');syncAdjustPreview()};
+function setImageScale(v){const n=Number(v);if(!Number.isFinite(n))return;adjustDraft.scale=Math.max(.25,Math.min(3,n/100));syncAdjustPreview()}
+function setAxisScale(axis,v){const n=Number(v);if(!Number.isFinite(n))return;adjustDraft[axis]=Math.max(.25,Math.min(3,n/100));syncAdjustPreview()}
+$('#imageScale').oninput=e=>setImageScale(e.target.value);$('#imageScaleNumber').oninput=e=>setImageScale(e.target.value);$('#imageScaleNumber').onchange=e=>setImageScale(e.target.value);
+['X','Y'].forEach(axis=>{const key='scale'+axis;$('#imageScale'+axis).oninput=e=>setAxisScale(key,e.target.value);$('#imageScale'+axis+'Number').oninput=e=>setAxisScale(key,e.target.value);$('#imageScale'+axis+'Number').onchange=e=>setAxisScale(key,e.target.value)});
+function setRotation(v){adjustDraft.rotation=Math.max(-180,Math.min(180,Math.round(Number(v)||0)));syncAdjustPreview()}
+$('#imageRotation').oninput=e=>setRotation(e.target.value);$('#imageRotationNumber').oninput=e=>setRotation(e.target.value);$('#imageRotationNumber').onchange=e=>setRotation(e.target.value);
+function pickImagePivot(e){if(!baseImage)return;const r=adjustPreview.getBoundingClientRect();const px=(e.clientX-r.left)*adjustPreview.width/r.width+renderBounds.minX,py=(e.clientY-r.top)*adjustPreview.height/r.height+renderBounds.minY;const rad=-imageRotation*Math.PI/180,rx=px*Math.cos(rad)-py*Math.sin(rad),ry=px*Math.sin(rad)+py*Math.cos(rad);adjustDraft.pivotX=Math.max(0,Math.min(sourceW, imagePivotX+rx/(imageScale*imageScaleX)));adjustDraft.pivotY=Math.max(0,Math.min(sourceH, imagePivotY+ry/(imageScale*imageScaleY)));syncAdjustPreview()}
+adjustPreview.addEventListener('pointerdown',e=>{e.preventDefault();pickImagePivot(e)});
+$('#resetImageAdjust').onclick=()=>{adjustDraft={scale:1,scaleX:1,scaleY:1,rotation:0,pivotX:sourceW/2,pivotY:sourceH/2};syncAdjustPreview()};
+$('#applyImageAdjust').onclick=()=>{imageScale=adjustDraft.scale;imageScaleX=adjustDraft.scaleX;imageScaleY=adjustDraft.scaleY;imageRotation=adjustDraft.rotation;imagePivotX=adjustDraft.pivotX;imagePivotY=adjustDraft.pivotY;logAction('画像の縮尺・縦横比・中心位置・向きを調整');$('#imageAdjustModal').classList.remove('show');render();requestAnimationFrame(updateCanvasZoom)};
+function cancelImageAdjust(){$('#imageAdjustModal').classList.remove('show');imageScale=adjustOriginal.scale;imageScaleX=adjustOriginal.scaleX;imageScaleY=adjustOriginal.scaleY;imageRotation=adjustOriginal.rotation;imagePivotX=adjustOriginal.pivotX;imagePivotY=adjustOriginal.pivotY;render();requestAnimationFrame(updateCanvasZoom)}
+$('#closeImageAdjust').onclick=cancelImageAdjust;$('#imageAdjustModal').addEventListener('click',e=>{if(e.target===$('#imageAdjustModal'))cancelImageAdjust()});
+function updateCanvasZoom(){if(!baseImage)return;const wrap=$('.canvas-wrap');if(!wrap)return;const available=wrap.clientWidth||Math.max(180,window.innerWidth-80);const fit=Math.min(1,available/canvas.width,(window.innerHeight*.55)/canvas.height);const scale=Math.max(.05,fit)*imageZoom/100;canvas.classList.add('zoomed');canvas.style.width=Math.max(1,Math.round(canvas.width*scale))+'px';canvas.style.height=Math.max(1,Math.round(canvas.height*scale))+'px'}$('#editorZoom').oninput=e=>{imageZoom=+e.target.value;$('#editorZoomValue').textContent=e.target.value+'%';updateCanvasZoom()};window.addEventListener('resize',()=>requestAnimationFrame(updateCanvasZoom));
+const panStick=$('#panStick'),panKnob=$('#panStickKnob'),canvasWrap=$('.canvas-wrap');let stickActive=false,stickPointer=null,stickDx=0,stickDy=0,stickTimer=null;
+function moveStick(e){if(!stickActive)return;const r=panStick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=29,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}stickDx=dx;stickDy=dy;panKnob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`}
+panStick.addEventListener('pointerdown',e=>{stickActive=true;stickPointer=e.pointerId;panStick.setPointerCapture(e.pointerId);moveStick(e);if(stickTimer)clearInterval(stickTimer);stickTimer=setInterval(()=>{if(!stickActive)return;canvasWrap.scrollLeft+=stickDx*0.18;canvasWrap.scrollTop+=stickDy*0.18},16)});panStick.addEventListener('pointermove',e=>{if(stickActive&&e.pointerId===stickPointer)moveStick(e)});function releaseStick(e){if(e.pointerId!==stickPointer)return;stickActive=false;stickPointer=null;stickDx=0;stickDy=0;if(stickTimer){clearInterval(stickTimer);stickTimer=null}panKnob.style.transform='translate(-50%,-50%)'}panStick.addEventListener('pointerup',releaseStick);panStick.addEventListener('pointercancel',releaseStick);$('#centerView').onclick=()=>{canvasWrap.scrollTo({left:(canvasWrap.scrollWidth-canvasWrap.clientWidth)/2,top:(canvasWrap.scrollHeight-canvasWrap.clientHeight)/2,behavior:'smooth'})};
+function loadFile(file){if(!file)return;activeId=null;if(!file.type.startsWith('image/')){alert('画像ファイルを選択してください');return}const reader=new FileReader();reader.onload=()=>setBase(reader.result);reader.readAsDataURL(file)}
+$('#galleryInput').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+$('#cameraInput').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+$('#pickBtn').onclick=()=>$('#galleryInput').click();
+$('#takeBtn').onclick=()=>$('#cameraInput').click();
+$('#newImage').onclick=()=>$('#galleryInput').click();
+$('#backHome').onclick=()=>showScreen('home');$('#libraryBtn').onclick=()=>showScreen('library');
+$$('nav button').forEach(b=>b.onclick=()=>showScreen(b.dataset.screen));
+$('#shareSoon').onclick=()=>alert('共有機能は次の開発段階で追加します。');
+function flatten(){const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;const c=out.getContext('2d');c.drawImage(canvas,0,0);return out.toDataURL('image/jpeg',.92)}
+$('#exportBtn').onclick=()=>{if(!baseImage)return;const a=document.createElement('a');a.href=flatten();a.download='picnote-'+Date.now()+'.jpg';a.click()};
+$('#saveBtn').onclick=async()=>{if(!baseImage)return;const old=activeId? (await dbAll()).find(x=>x.id===activeId):null;const title=prompt('画像のタイトル',old?.title||'新しい画像');if(title===null)return;const item={id:activeId||crypto.randomUUID(),title:title.trim()||'名称未設定',base:baseData,annotations:JSON.parse(JSON.stringify(annotations)),editLog:JSON.parse(JSON.stringify(editLog)),imageScale,imageScaleX,imageScaleY,imageRotation,imagePivotX,imagePivotY,canvasWidth:sourceW,canvasHeight:sourceH,updated:Date.now()};try{await dbPut(item);activeId=item.id;alert('この端末に保存しました');}catch(e){alert('保存できませんでした。端末の空き容量をご確認ください。')}}
+async function renderLibrary(){const list=$('#imageList');list.innerHTML='';let items=[];try{items=await dbAll()}catch(e){}if(!items.length){list.innerHTML='<div class="empty" style="grid-column:1/-1">まだ画像がありません。<br>写真を撮影・選択して保存してみましょう。</div>';return}items.forEach(item=>{const card=document.createElement('div');card.className='thumb';const img=document.createElement('img');const preview=new Image();preview.onload=()=>{const c=document.createElement('canvas');c.width=320;c.height=240;const x=c.getContext('2d');const s=Math.max(320/preview.width,240/preview.height);const w=preview.width*s,h=preview.height*s;x.save();x.translate(160,120);x.scale(item.imageScale||1,item.imageScale||1);x.translate(-160,-120);x.drawImage(preview,(320-w)/2,(240-h)/2,w,h);(item.annotations||[]).forEach(a=>{const sx=320/preview.width,sy=240/preview.height;const scaled=JSON.parse(JSON.stringify(a));const scaleObj=o=>{if(o.x!==undefined)o.x*=sx;if(o.x2!==undefined)o.x2*=sx;if(o.y!==undefined)o.y*=sy;if(o.y2!==undefined)o.y2*=sy;if(o.points)o.points.forEach(p=>{p.x*=sx;p.y*=sy});if(o.size)o.size*=sx;if(o.width)o.width*=sx};scaleObj(scaled);drawThumb(x,scaled)});x.restore();img.src=c.toDataURL()};preview.src=item.base;card.append(img);const info=document.createElement('div');info.className='info';const name=document.createElement('strong');name.textContent=item.title;const date=document.createElement('small');date.textContent=new Date(item.updated).toLocaleDateString('ja-JP');const open=document.createElement('button');open.className='btn secondary full';open.style.marginTop='8px';open.textContent='開く';open.onclick=()=>{activeId=item.id;setBase(item.base,item.annotations||[],item.editLog||[],item.imageScale||1,item.canvasWidth,item.canvasHeight,item.imageRotation||0,item.imagePivotX,item.imagePivotY,item.imageScaleX||1,item.imageScaleY||1)};const del=document.createElement('button');del.className='btn ghost full';del.textContent='削除';del.onclick=async()=>{if(confirm('この画像を削除しますか？')){await dbDelete(item.id);renderLibrary()}};info.append(name,date,open,del);card.append(info);list.append(card)})}
+function drawThumb(c,a){c.save();c.strokeStyle=a.color;c.fillStyle=a.color;c.lineWidth=a.width;c.lineCap='round';if(a.type==='pen'){c.beginPath();a.points.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke()}else if(a.type==='circle'){c.beginPath();c.ellipse((a.x+a.x2)/2,(a.y+a.y2)/2,Math.abs(a.x2-a.x)/2,Math.abs(a.y2-a.y)/2,0,0,Math.PI*2);c.stroke()}else if(a.type==='rect')c.strokeRect(a.x,a.y,a.x2-a.x,a.y2-a.y);else if(a.type==='text'||a.type==='number'){c.translate(a.x,a.y);c.rotate((a.rotation||0)*Math.PI/180);c.font=`bold ${a.size||34}px sans-serif`;if(a.direction==='vertical')[...a.text].forEach((ch,i)=>c.fillText(ch,0,i*(a.size||34)));else c.fillText(a.text,0,0)}else if(a.type==='arrow'){c.beginPath();c.moveTo(a.x,a.y);c.lineTo(a.x2,a.y2);c.stroke()}c.restore()}
+$('#shareSoon').onclick=()=>alert('共有機能は次の開発段階で追加します。');
+</script>
+</body></html>
